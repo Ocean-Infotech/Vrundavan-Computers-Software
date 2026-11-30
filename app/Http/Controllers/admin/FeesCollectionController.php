@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\FeesCollectionRequest;
 use App\Models\Admission;
 use App\Models\CourceRegistration;
+use App\Models\BankMaster;
 use App\Models\FeesCollection;
 use App\Models\Master\MasterCourse;
 use App\Models\User;
@@ -268,9 +269,15 @@ class FeesCollectionController extends Controller
         $id = $request->id;
 
         try {
-            // Get course registration with related course, admission, batch
-            $getcource = CourceRegistration::where('register_id', $id)->with(['course', 'admission', 'batch'])->get();
-            $getcourceSingle = CourceRegistration::where('register_id', $id)->with(['course', 'admission', 'batch'])->first();
+            // Get course registration with related course, admission, batch (exclude cancelled registrations)
+            $getcource = CourceRegistration::where('register_id', $id)
+                ->whereNotIn('status', ['Cancel', 'cancel'])
+                ->with(['course', 'admission', 'batch'])
+                ->get();
+            $getcourceSingle = CourceRegistration::where('register_id', $id)
+                ->whereNotIn('status', ['Cancel', 'cancel'])
+                ->with(['course', 'admission', 'batch'])
+                ->first();
 
             if (!$getcourceSingle || !$getcourceSingle->course) {
                 return response()->json([
@@ -421,10 +428,12 @@ class FeesCollectionController extends Controller
 
         $student_id = $request->student_id;
         $selectedSemester = $request->semester;
-        // dd($selectedSemester);
+        $banks = BankMaster::query()
+            ->where('status', 'active')
+            ->orderBy('bank_name')
+            ->get(['id', 'bank_name', 'account_number', 'ifsc']);
 
-
-        return view($modules['folder_path'] . '.form', compact('modules', 'student_id', 'selectedSemester'));
+        return view($modules['folder_path'] . '.form', compact('modules', 'student_id', 'selectedSemester', 'banks'));
     }
 
 
@@ -489,10 +498,12 @@ class FeesCollectionController extends Controller
             $edit = FeesCollection::with(['course', 'admission'])->findOrFail($id);
             $admission_id = $edit->admission_id;
             $getfeescollection = FeesCollection::where('admission_id', $admission_id)->get();
-            // dd($edit->toArray(), $getfeescollection->toArray());
-            // return $edit;
+            $banks = BankMaster::query()
+                ->where('status', 'active')
+                ->orderBy('bank_name')
+                ->get(['id', 'bank_name', 'account_number', 'ifsc']);
 
-            return view($modules['folder_path'] . '.form', compact('modules', 'edit', 'getfeescollection'));
+            return view($modules['folder_path'] . '.form', compact('modules', 'edit', 'getfeescollection', 'banks'));
         } catch (\Exception $e) {
             return Redirect::route('software.dashboard')->withErrors($e->getMessage());
         }
