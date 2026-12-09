@@ -1,6 +1,6 @@
 @extends('software.layout.app')
 
-@section('title', 'Privacy Policy')
+@section('title', 'Privacy Policy - BCA Keshod')
 
 @section('content')
 <div class="container py-5">
@@ -9,135 +9,200 @@
             <div class="card shadow-sm">
                 <div class="card-body">
 
-                    <h1 class="h3 mb-3">Privacy Policy</h1>
-                    <p><strong>Last updated on Sep 8th 2024</strong></p>
-
-                    <p>
-                        This privacy policy sets out how <strong>Vrundavan Computers</strong> uses and protects any information
-                        that you give Vrundavan Computers when you visit their website and/or agree to purchase from them.
+                    <h1 class="h3 mb-2">Privacy Policy for BCA Keshod</h1>
+                    <p class="mb-3">
+                        <strong>App Name:</strong> BCA Keshod<br>
+                        <strong>Package Name:</strong> <code>com.vrundavanproject</code><br>
+                        <strong>Institute:</strong> Vrundavan Computers<br>
+                        <strong>Last Updated:</strong> December 9, 2026
                     </p>
 
                     <p>
-                        Vrundavan Computers is committed to ensuring that your privacy is protected. Should we ask you to provide
-                        certain information by which you can be identified when using this website, then you can be assured that
-                        it will only be used in accordance with this privacy statement.
+                        This Privacy Policy explains how <strong>Vrundavan Computers</strong> ("we", "our", or "us")
+                        collects, accesses, uses, shares, secures, retains, and deletes user data when you use the
+                        <strong>BCA Keshod</strong> Android application (package name: <code>com.vrundavanproject</code>)
+                        and its connected student services. This page is publicly accessible without login, password,
+                        or any access restriction.
                     </p>
 
+                    <h2 class="h5 mt-4">1. About the BCA Keshod App</h2>
                     <p>
-                        Vrundavan Computers may change this policy from time to time by updating this page. You should check
-                        this page from time to time to ensure that you adhere to these changes.
+                        <strong>BCA Keshod</strong> is the official student portal mobile application for students enrolled
+                        at Vrundavan Computers. Student accounts are created by the institute during admission and accessed
+                        using OTP-based mobile authentication. Key app features include:
                     </p>
-
-                    <h2 class="h5 mt-4">Information We May Collect</h2>
                     <ul>
-                        <li>Name</li>
-                        <li>Contact information including email address</li>
-                        <li>Demographic information such as postcode, preferences and interests</li>
-                        <li>Other information relevant to customer surveys and/or offers</li>
+                        <li>Student login with OTP verification and profile viewing/updating.</li>
+                        <li>Viewing academic details, class timetable, holiday list, and institute contact details.</li>
+                        <li>Checking daily/monthly attendance, student early going records, assignments, assessments, and achievements.</li>
+                        <li>Viewing test schedules, test marks, marksheets, and downloading HSC marksheet PDFs.</li>
+                        <li>Viewing fee details/payment history and downloading fee receipt PDFs (fee history viewing only; no in-app payment gateway).</li>
+                        <li>Receiving announcements and push notifications, viewing faculty complaint reports, and submitting student requests.</li>
+                        <li>Accessing authorized student documents linked to the student profile.</li>
                     </ul>
 
-                    <h2 class="h5 mt-4">What We Do With The Information We Gather</h2>
+                    <h2 class="h5 mt-4">2. Personal Information Collected</h2>
                     <p>
-                        We require this information to understand your needs and provide you with a better service,
-                        and in particular for the following reasons:
+                        To provide these features, the BCA Keshod app collects and accesses the following user data:
                     </p>
                     <ul>
-                        <li>Internal record keeping.</li>
-                        <li>We may use the information to improve our products and services.</li>
                         <li>
-                            We may periodically send promotional emails about new products, special offers or other
-                            information which we think you may find interesting using the email address you have provided.
+                            <strong>Identity &amp; Profile Details:</strong> Student ID, Admission/GR number, full name,
+                            father's and mother's name, date of birth, gender, cast/category, occupation, profile photo,
+                            enrollment number, SPID, UDISE, APAAR/ABC ID, and Aadhaar number (used strictly for official
+                            institute and university verification).
                         </li>
                         <li>
-                            From time to time, we may also use your information to contact you for market research purposes.
-                            We may contact you by email, phone, fax or mail.
+                            <strong>Contact Information:</strong> Student mobile number, parent/guardian mobile number,
+                            alternate mobile number, WhatsApp number, email address, and temporary/permanent addresses.
                         </li>
                         <li>
-                            We may use the information to customise the website according to your interests.
-                        </li>
-                    </ul>
-
-                    <p>
-                        We are committed to ensuring that your information is secure. In order to prevent unauthorised
-                        access or disclosure we have put in suitable measures.
-                    </p>
-
-                    <h2 class="h5 mt-4">How We Use Cookies</h2>
-                    <p>
-                        A cookie is a small file which asks permission to be placed on your computer's hard drive.
-                        Once you agree, the file is added and the cookie helps analyze web traffic or lets you know
-                        when you visit a particular site.
-                    </p>
-
-                    <p>
-                        Cookies allow web applications to respond to you as an individual. The web application can
-                        tailor its operations to your needs, likes and dislikes by gathering and remembering
-                        information about your preferences.
-                    </p>
-
-                    <p>
-                        We use traffic log cookies to identify which pages are being used. This helps us analyze data
-                        about webpage traffic and improve our website in order to tailor it to customer needs.
-                        We only use this information for statistical analysis purposes and then the data is removed
-                        from the system.
-                    </p>
-
-                    <p>
-                        Overall, cookies help us provide you with a better website by enabling us to monitor which
-                        pages you find useful and which you do not. A cookie in no way gives us access to your computer
-                        or any information about you other than the data you choose to share with us.
-                    </p>
-
-                    <p>
-                        You can choose to accept or decline cookies. Most web browsers automatically accept cookies,
-                        but you can usually modify your browser setting to decline cookies if you prefer. This may
-                        prevent you from taking full advantage of the website.
-                    </p>
-
-                    <h2 class="h5 mt-4">Controlling Your Personal Information</h2>
-                    <p>
-                        You may choose to restrict the collection or use of your personal information in the following ways:
-                    </p>
-
-                    <ul>
-                        <li>
-                            Whenever you are asked to fill in a form on the website, look for the box that you can
-                            click to indicate that you do not want the information to be used by anybody for direct
-                            marketing purposes.
+                            <strong>Academic, Attendance &amp; Request Data:</strong> Course, batch, class, shift,
+                            attendance logs, test marks, marksheets, assignments, assessments, early going records,
+                            faculty complaint reports, and student requests submitted through the app.
                         </li>
                         <li>
-                            If you have previously agreed to us using your personal information for direct marketing
-                            purposes, you may change your mind at any time by writing to or emailing us.
+                            <strong>Fee Record Data:</strong> Fee amounts, payment dates, receipt numbers, and payment
+                            modes recorded by the institute (Cash, Bank/Cheque/Online reference). The app does not
+                            collect or store debit/credit card numbers, UPI PINs, or net-banking credentials.
+                        </li>
+                        <li>
+                            <strong>Device &amp; Notification Data:</strong> Firebase Cloud Messaging (FCM) device token
+                            and basic device details (<code>device_token</code>, <code>device_details</code>) used to
+                            deliver push notifications and authorize device access.
                         </li>
                     </ul>
 
+                    <h2 class="h5 mt-4">3. App Permissions</h2>
                     <p>
-                        We will not sell, distribute or lease your personal information to third parties unless we
-                        have your permission or are required by law to do so.
+                        The BCA Keshod Android app requests only the permissions required for its core educational features:
+                    </p>
+                    <ul>
+                        <li>
+                            <strong>Internet &amp; Network State:</strong> Required to connect securely with Vrundavan
+                            Computers servers to verify OTP logins and load profiles, attendance, results, notifications,
+                            and receipts.
+                        </li>
+                        <li>
+                            <strong>Notifications (<code>POST_NOTIFICATIONS</code>):</strong> Used to show important
+                            college announcements, attendance alerts, exam schedules, and academic notifications.
+                        </li>
+                        <li>
+                            <strong>Storage / Files Access (as required by Android version):</strong> Used solely when you
+                            choose to download or open PDF documents such as fee receipts, HSC marksheets, or timetables
+                            on your device.
+                        </li>
+                    </ul>
+                    <p>
+                        The app does not collect background GPS location, read your personal contacts, or access your
+                        camera/microphone in the background.
                     </p>
 
+                    <h2 class="h5 mt-4">4. How We Use Information</h2>
+                    <ul>
+                        <li>To authenticate students via mobile number and OTP verification.</li>
+                        <li>To display accurate academic records, attendance, timetables, assignments, marksheets, early going logs, and fee receipts.</li>
+                        <li>To process and respond to student requests submitted inside the app.</li>
+                        <li>To send academic alerts, circulars, and institute notifications via push notifications.</li>
+                        <li>To maintain security and prevent unauthorized access across unrecognized devices.</li>
+                    </ul>
+
+                    <h2 class="h5 mt-4">5. Third-Party Services</h2>
                     <p>
-                        If you believe that any information we are holding on you is incorrect or incomplete,
-                        please write to:
+                        The BCA Keshod app relies only on the following essential third-party services (the app does
+                        <strong>not</strong> use Razorpay, third-party ad networks, or behavioral analytics/tracking SDKs):
+                    </p>
+                    <ul>
+                        <li>
+                            <strong>Google Firebase (Firebase Cloud Messaging):</strong> Used strictly to deliver push
+                            notifications to your registered device token.
+                        </li>
+                        <li>
+                            <strong>Google Drive:</strong> Used by the institute to host authorized student document
+                            folders accessible from the student documents section.
+                        </li>
+                        <li>
+                            <strong>SMS / OTP Delivery Service:</strong> Used solely to send one-time passcodes (OTP)
+                            to your registered mobile number during login.
+                        </li>
+                    </ul>
+
+                    <h2 class="h5 mt-4">6. Data Sharing</h2>
+                    <p>
+                        We do <strong>not</strong> sell, rent, or trade your personal data to advertisers or unrelated
+                        third parties. User data is shared only in the following limited cases:
+                    </p>
+                    <ul>
+                        <li>With authorized faculty and administrative staff of Vrundavan Computers strictly for academic and administrative management.</li>
+                        <li>With essential infrastructure providers listed in Section 5 (Firebase Cloud Messaging, Google Drive, and SMS OTP delivery) solely to operate app features.</li>
+                        <li>With affiliated universities, education boards, or government authorities when required by law or academic regulations.</li>
+                    </ul>
+
+                    <h2 class="h5 mt-4">7. Data Security</h2>
+                    <p>We protect user data using industry-standard technical and organizational safeguards:</p>
+                    <ul>
+                        <li><strong>Encryption in Transit:</strong> Data transmitted between the app and our servers is encrypted using HTTPS (SSL/TLS).</li>
+                        <li><strong>Authenticated API Access:</strong> Protected student APIs require valid OAuth 2.0 (Laravel Passport) bearer tokens issued after OTP verification.</li>
+                        <li><strong>Access Controls:</strong> Administrative access to student records is restricted to authenticated, permission-verified institute staff.</li>
+                    </ul>
+
+                    <h2 class="h5 mt-4">8. Data Retention and Deletion</h2>
+                    <ul>
+                        <li>
+                            <strong>Retention:</strong> Student profile, academic, attendance, marksheet, and fee receipt
+                            records are retained during the student's enrollment and afterward as required for alumni
+                            verification, certificate issuance, and university/legal compliance. OTP records expire
+                            automatically after verification or expiry, and FCM device tokens are cleared or replaced
+                            when updated or upon logout.
+                        </li>
+                        <li>
+                            <strong>How to Request Deletion or Correction:</strong> Students or parents/guardians may
+                            request correction of inaccurate information or deletion of their app account and
+                            non-mandatory personal data at any time. To submit a request, email
+                            <a href="mailto:vrundavancomputerskeshod@gmail.com">vrundavancomputerskeshod@gmail.com</a>
+                            with the subject <em>"Data Deletion Request - BCA Keshod"</em> and include your Full Name,
+                            GR Number / Student ID, and registered mobile number (or call <strong>+91 96874 51774</strong>).
+                            Verified requests are processed within <strong>15 to 30 working days</strong>, subject to
+                            academic or statutory records required to be retained by law.
+                        </li>
+                    </ul>
+
+                    <h2 class="h5 mt-4">9. Children's Privacy</h2>
+                    <p>
+                        The BCA Keshod app is intended for students enrolled with Vrundavan Computers (college and school
+                        programs) and their parents/guardians. Accounts for students under 13 (or minors) are created
+                        and managed exclusively by the institute with parent/guardian consent during official admission.
+                        We do not allow open public sign-up for children and do not show third-party advertisements. If
+                        a parent or guardian believes a child's data has been collected inaccurately or wishes to request
+                        review or deletion, please contact us using the details below.
                     </p>
 
+                    <h2 class="h5 mt-4">10. Changes to This Privacy Policy</h2>
                     <p>
-                        <strong>
-                        134, TIRUPATI PLAZA, FIRST FLOOR,<br>
-                        BESIDE SBPP BANK, CHALA,<br>
-                        VAPI, GUJARAT 396191
-                        </strong>
+                        Vrundavan Computers may update this Privacy Policy from time to time to reflect app updates or
+                        regulatory requirements. Any revised policy will be published on this page with an updated
+                        "Last Updated" date.
                     </p>
 
+                    <h2 class="h5 mt-4">11. Contact Us</h2>
                     <p>
-                        We will promptly correct any information found to be incorrect.
+                        If you have any questions about this Privacy Policy, app permissions, or data privacy requests,
+                        please contact our privacy support team:
                     </p>
-
-                    <h2 class="h5 mt-4">Disclaimer</h2>
                     <p>
-                        The above content is created at Vrundavan Computers's sole discretion. Razorpay shall not be
-                        liable for any content provided here and shall not be responsible for any claims and liability
-                        that may arise due to merchant’s non-adherence to it.
+                        <strong>Organization:</strong> Vrundavan Computers<br>
+                        <strong>App:</strong> BCA Keshod (<code>com.vrundavanproject</code>)<br>
+                        <strong>Privacy Support Email:</strong> <a href="mailto:vrundavancomputerskeshod@gmail.com">vrundavancomputerskeshod@gmail.com</a><br>
+                        <strong>College Email:</strong> <a href="mailto:pvmsciencecollagekeshod@gmail.com">pvmsciencecollagekeshod@gmail.com</a><br>
+                        <strong>Phone:</strong> +91 96874 51774 / +91 96246 51774 / 02871-231059
+                    </p>
+                    <p>
+                        <strong>Keshod Branch:</strong><br>
+                        Amrut Nagar Road, Keshod, Gujarat
+                    </p>
+                    <p>
+                        <strong>BCA College:</strong><br>
+                        PVM Campus, Veraval Road, Keshod, Gujarat
                     </p>
 
                     <div class="text-end mt-4">
