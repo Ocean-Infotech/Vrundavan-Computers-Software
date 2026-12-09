@@ -15,6 +15,7 @@ class StudentEarlyGoing extends Model
         'student_id',
         'gr_no',
         'date',
+        'time',
         'reason',
         'faculty_id',
         'updated_by',

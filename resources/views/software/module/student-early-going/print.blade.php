@@ -33,6 +33,7 @@
                 <th>GR No</th>
                 <th>Student Name</th>
                 <th>Date</th>
+                <th>Time</th>
                 <th>Reason</th>
                 <th>Faculty</th>
             </tr>
@@ -49,12 +50,13 @@
                     <td>{{ $record->gr_no ?: ($record->student->gr_no ?? '-') }}</td>
                     <td>{{ $studentName !== '' ? $studentName : '-' }}</td>
                     <td>{{ $record->date ? \Carbon\Carbon::parse($record->date)->format('d-m-Y') : '-' }}</td>
+                    <td>{{ $record->time ? \Carbon\Carbon::parse($record->time)->format('h:i A') : '-' }}</td>
                     <td>{{ $record->reason ?? '-' }}</td>
                     <td>{{ $record->faculty?->name ?? '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align: center;">No early going records found.</td>
+                    <td colspan="7" style="text-align: center;">No early going records found.</td>
                 </tr>
             @endforelse
         </tbody>

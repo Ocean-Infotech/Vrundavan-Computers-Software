@@ -13,6 +13,7 @@ return new class extends Migration
             $table->unsignedBigInteger('student_id')->index();
             $table->string('gr_no')->nullable()->index();
             $table->date('date')->index();
+            $table->time('time')->nullable();
             $table->text('reason');
             $table->unsignedBigInteger('faculty_id')->nullable()->index();
             $table->unsignedBigInteger('updated_by')->nullable();

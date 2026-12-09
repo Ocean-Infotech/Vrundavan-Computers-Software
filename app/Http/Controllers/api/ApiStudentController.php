@@ -1581,7 +1581,7 @@ class ApiStudentController extends Controller
      *   "message": "Early going list fetched successfully.",
      *   "data": [
      *     {
-     *       "date": "09-12-2026",
+     *       "date": "09-12-2026 01:30 PM",
      *       "reason": "Medical checkup",
      *       "faculty_name": "Ocean Dev"
      *     }
@@ -1623,11 +1623,15 @@ class ApiStudentController extends Controller
             }
 
             $records = $query->orderByDesc('date')
+                ->orderByDesc('time')
                 ->orderByDesc('id')
                 ->get()
                 ->map(function ($going) {
+                    $datePart = $going->date ? \Carbon\Carbon::parse($going->date)->format('d-m-Y') : '';
+                    $timePart = $going->time ? \Carbon\Carbon::parse($going->time)->format('h:i A') : '';
+
                     return [
-                        'date'         => $going->date ? \Carbon\Carbon::parse($going->date)->format('d-m-Y') : '',
+                        'date'         => trim($datePart . ($timePart !== '' ? ' ' . $timePart : '')),
                         'reason'       => $going->reason ?? '',
                         'faculty_name' => $going->faculty?->name ?? '',
                     ];

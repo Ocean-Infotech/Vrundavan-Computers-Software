@@ -64,6 +64,17 @@
                         @enderror
                     </div>
 
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="time">Time <span class="text-danger">*</span></label>
+                        <input type="time" id="time" name="time"
+                            class="form-control @error('time') is-invalid @enderror"
+                            value="{{ old('time', $isEdit && !empty($edit->time) ? \Carbon\Carbon::parse($edit->time)->format('H:i') : date('H:i')) }}"
+                            required>
+                        @error('time')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     @if ($isEdit && $edit->faculty)
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Faculty (Entered By)</label>

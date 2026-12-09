@@ -54,6 +54,7 @@ class StudentEarlyGoingController extends Controller
             (object) ['data' => 'gr_no', 'name' => 'gr_no', 'td_label' => 'GR No'],
             (object) ['data' => 'student_name', 'name' => 'student_name', 'td_label' => 'Student Name', 'orderable' => false],
             (object) ['data' => 'date', 'name' => 'date', 'td_label' => 'Date'],
+            (object) ['data' => 'time', 'name' => 'time', 'td_label' => 'Time'],
             (object) ['data' => 'reason', 'name' => 'reason', 'td_label' => 'Reason', 'orderable' => false],
             (object) ['data' => 'faculty_name', 'name' => 'faculty_name', 'td_label' => 'Faculty', 'orderable' => false],
             (object) ['data' => 'action', 'name' => 'action', 'td_label' => 'Action', 'orderable' => false, 'searchable' => false, 'className' => 'w-10 text-center'],
@@ -76,6 +77,9 @@ class StudentEarlyGoingController extends Controller
                 })
                 ->editColumn('date', function ($row) {
                     return $row->date ? Carbon::parse($row->date)->format('d-m-Y') : '-';
+                })
+                ->editColumn('time', function ($row) {
+                    return $row->time ? Carbon::parse($row->time)->format('h:i A') : '-';
                 })
                 ->addColumn('faculty_name', function ($row) {
                     return $row->faculty?->name ?? '-';
@@ -114,7 +118,7 @@ class StudentEarlyGoingController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Student Early Going');
 
-        $headers = ['No', 'GR No', 'Student Name', 'Date', 'Reason', 'Faculty'];
+        $headers = ['No', 'GR No', 'Student Name', 'Date', 'Time', 'Reason', 'Faculty'];
         foreach ($headers as $index => $label) {
             $sheet->setCellValueByColumnAndRow($index + 1, 1, $label);
         }
@@ -125,8 +129,9 @@ class StudentEarlyGoingController extends Controller
             $sheet->setCellValueByColumnAndRow(2, $rowNumber, $record->gr_no ?: ($record->student->gr_no ?? '-'));
             $sheet->setCellValueByColumnAndRow(3, $rowNumber, $this->formatStudentName($record));
             $sheet->setCellValueByColumnAndRow(4, $rowNumber, $record->date ? Carbon::parse($record->date)->format('d-m-Y') : '-');
-            $sheet->setCellValueByColumnAndRow(5, $rowNumber, $record->reason ?? '-');
-            $sheet->setCellValueByColumnAndRow(6, $rowNumber, $record->faculty?->name ?? '-');
+            $sheet->setCellValueByColumnAndRow(5, $rowNumber, $record->time ? Carbon::parse($record->time)->format('h:i A') : '-');
+            $sheet->setCellValueByColumnAndRow(6, $rowNumber, $record->reason ?? '-');
+            $sheet->setCellValueByColumnAndRow(7, $rowNumber, $record->faculty?->name ?? '-');
             $rowNumber++;
         }
 
@@ -184,6 +189,7 @@ class StudentEarlyGoingController extends Controller
         $validated = $request->validate([
             'student_id' => ['required', 'exists:admission,id'],
             'date' => ['required', 'date'],
+            'time' => ['required', 'date_format:H:i,H:i:s'],
             'reason' => ['required', 'string', 'max:1000'],
         ]);
 
@@ -193,6 +199,7 @@ class StudentEarlyGoingController extends Controller
             'student_id' => $admission->id,
             'gr_no' => $admission->gr_no,
             'date' => Carbon::parse($validated['date'])->format('Y-m-d'),
+            'time' => Carbon::parse($validated['time'])->format('H:i:s'),
             'reason' => trim($validated['reason']),
             'faculty_id' => Auth::id(),
         ]);
@@ -225,6 +232,7 @@ class StudentEarlyGoingController extends Controller
         $validated = $request->validate([
             'student_id' => ['required', 'exists:admission,id'],
             'date' => ['required', 'date'],
+            'time' => ['required', 'date_format:H:i,H:i:s'],
             'reason' => ['required', 'string', 'max:1000'],
         ]);
 
@@ -235,6 +243,7 @@ class StudentEarlyGoingController extends Controller
             'student_id' => $admission->id,
             'gr_no' => $admission->gr_no,
             'date' => Carbon::parse($validated['date'])->format('Y-m-d'),
+            'time' => Carbon::parse($validated['time'])->format('H:i:s'),
             'reason' => trim($validated['reason']),
             'updated_by' => Auth::id(),
         ]);
@@ -277,6 +286,7 @@ class StudentEarlyGoingController extends Controller
                 $query->whereDate('date', $request->input('filter_date'));
             })
             ->orderByDesc('date')
+            ->orderByDesc('time')
             ->orderByDesc('id');
     }
 
