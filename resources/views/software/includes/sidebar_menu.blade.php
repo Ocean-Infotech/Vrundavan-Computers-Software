@@ -408,9 +408,13 @@
             'assignment-list',
             'assignment-create',
             'task-list',
-            'achievement-list'
+            'achievement-list',
+            'student-early-going-list',
+            'student-early-going-create',
+            'student-early-going-edit',
+            'student-early-going-delete'
         ])
-        <li class="menu-item {{ in_array($sidebar_active, ['faculty-complaint-report', 'marksheet-issue', 'notification_setting', 'assessment', 'assignment', 'task', 'achievement']) ? 'active open' : '' }}">
+        <li class="menu-item {{ in_array($sidebar_active, ['faculty-complaint-report', 'marksheet-issue', 'notification_setting', 'assessment', 'assignment', 'task', 'achievement', 'student-early-going']) ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="ti ti-messages me-2"></i>
                 <div data-i18n="Communication">Communication</div>
@@ -483,6 +487,15 @@
                 <li class="menu-item {{ in_array(Route::current()->getName(), ['achievement.index', 'achievement.edit']) ? 'active' : '' }}">
                     <a href="{{ route('achievement.index') }}" class="menu-link">
                         <div data-i18n="View Achievement">View Achievement</div>
+                    </a>
+                </li>
+                @enddirectCan
+
+                {{-- Student Early Going --}}
+                @directCan('student-early-going-list')
+                <li class="menu-item {{ $sidebar_active == 'student-early-going' ? 'active' : '' }}">
+                    <a href="{{ route('student-early-going.index') }}" class="menu-link">
+                        <div data-i18n="Student Early Going">Student Early Going</div>
                     </a>
                 </li>
                 @enddirectCan

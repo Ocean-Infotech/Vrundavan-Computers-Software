@@ -32,6 +32,7 @@ use App\Http\Controllers\admin\TestController;
 use App\Http\Controllers\admin\AttedanceController;
 use App\Http\Controllers\admin\FacultyAttedanceController;
 use App\Http\Controllers\admin\DailyAttedanceController;
+use App\Http\Controllers\admin\StudentEarlyGoingController;
 use App\Http\Controllers\admin\BioMaxController;
 use App\Http\Controllers\admin\FeescollectionpendingController;
 use App\Http\Controllers\admin\IssueCertificateController;
@@ -267,6 +268,11 @@ Route::resource('/faculty-attendance', FacultyAttedanceController::class);
 /** Daily Attendance Module (Student Only) */
 Route::get('daily-attendance/student-detail', [DailyAttedanceController::class, 'studentDetail'])->name('daily-attendance.student-detail');
 Route::resource('/daily-attendance', DailyAttedanceController::class);
+
+/** Student Early Going Module */
+Route::get('student-early-going/export-excel', [StudentEarlyGoingController::class, 'exportExcel'])->name('student-early-going.export-excel');
+Route::get('student-early-going/print', [StudentEarlyGoingController::class, 'printView'])->name('student-early-going.print');
+Route::resource('student-early-going', StudentEarlyGoingController::class)->except(['show']);
 
 /** Attedance Report Modules */
 Route::get('attedance-report', [\App\Http\Controllers\admin\AttedanceReportController::class, 'index'])->name('attedance-report.index');

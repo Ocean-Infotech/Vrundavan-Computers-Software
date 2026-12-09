@@ -243,6 +243,12 @@ class PermissionTableSeeder extends Seeder
                 'contact-us-edit',
                 'contact-us-delete',
             ],
+            'Student Early Going' => [
+                'student-early-going-list',
+                'student-early-going-create',
+                'student-early-going-edit',
+                'student-early-going-delete',
+            ],
         ];
 
         // Permission::truncate();

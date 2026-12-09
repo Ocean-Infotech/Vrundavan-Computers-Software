@@ -12,6 +12,7 @@ use App\Models\HscMarksheet;
 use App\Models\Master\MasterCourse;
 use App\Models\Master\MasterHoliday;
 use App\Models\NotificationSetting;
+use App\Models\StudentEarlyGoing;
 use App\Models\StudentTestMark;
 use App\Models\Timetable;
 use App\Models\Test;
@@ -1558,6 +1559,81 @@ class ApiStudentController extends Controller
             });
 
             return $this->sendResponse($data, 'Holiday list fetched successfully.');
+        } catch (\Exception $e) {
+            return $this->sendError('Something went wrong.', $e->getMessage(), [], 500);
+        }
+    }
+
+    /**
+     * Get early going records of logged-in student
+     *
+     * Returns all early going entries recorded by faculty for the currently authenticated student,
+     * ordered by latest date first.
+     *
+     * @authenticated
+     *
+     * @bodyParam date string optional Filter by specific date (Y-m-d or d-m-Y). Example: 09-12-2026
+     * @bodyParam month integer optional Filter by month (1-12). Example: 12
+     * @bodyParam year integer optional Filter by year (YYYY). Example: 2026
+     *
+     * @response 200 {
+     *   "status": "true",
+     *   "message": "Early going list fetched successfully.",
+     *   "data": [
+     *     {
+     *       "date": "09-12-2026",
+     *       "reason": "Medical checkup",
+     *       "faculty_name": "Ocean Dev"
+     *     }
+     *   ]
+     * }
+     *
+     * @response 401 scenario="Not authenticated" {
+     *   "status": "false",
+     *   "message": "Unauthorization.",
+     *   "data": []
+     * }
+     */
+    public function early_goings(Request $request)
+    {
+        try {
+            $student = Auth::guard('student-api')->user();
+            if (!$student) {
+                return $this->sendError("Unauthorization.", [], [], 401);
+            }
+
+            $query = StudentEarlyGoing::with(['faculty:id,name'])
+                ->where('student_id', $student->id);
+
+            if ($request->filled('date')) {
+                try {
+                    $parsedDate = \Carbon\Carbon::parse(str_replace('/', '-', trim((string) $request->input('date'))))->format('Y-m-d');
+                    $query->whereDate('date', $parsedDate);
+                } catch (\Exception $ex) {
+                    // Ignore invalid date filter
+                }
+            }
+
+            if ($request->filled('month')) {
+                $query->whereMonth('date', (int) $request->input('month'));
+            }
+
+            if ($request->filled('year')) {
+                $query->whereYear('date', (int) $request->input('year'));
+            }
+
+            $records = $query->orderByDesc('date')
+                ->orderByDesc('id')
+                ->get()
+                ->map(function ($going) {
+                    return [
+                        'date'         => $going->date ? \Carbon\Carbon::parse($going->date)->format('d-m-Y') : '',
+                        'reason'       => $going->reason ?? '',
+                        'faculty_name' => $going->faculty?->name ?? '',
+                    ];
+                });
+
+            return $this->sendResponse($records, 'Early going list fetched successfully.');
         } catch (\Exception $e) {
             return $this->sendError('Something went wrong.', $e->getMessage(), [], 500);
         }
