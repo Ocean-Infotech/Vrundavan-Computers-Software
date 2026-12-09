@@ -226,6 +226,17 @@ class PermissionTableSeeder extends Seeder
                 'marksheet-issue-edit',
                 'marksheet-issue-delete',
             ],
+            'Account' => [
+                'rojmed-list',
+                'view-transaction-list',
+                'add-transaction-list',
+                'account-fee-collection-list',
+                'bank-transaction-list',
+                'bank-master-list',
+                'bank-master-create',
+                'bank-master-edit',
+                'bank-master-delete',
+            ],
             'Contact Us' => [
                 'contact-us-list',
                 'contact-us-create',

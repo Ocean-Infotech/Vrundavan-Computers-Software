@@ -73,6 +73,20 @@ class FeesCollectionRequest extends FormRequest
                 'nullable',
             ],
 
+            'account_number' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::requiredIf(fn () => $request->input('mode') === 'Bank'),
+            ],
+
+            'ifsc' => [
+                'nullable',
+                'string',
+                'max:20',
+                Rule::requiredIf(fn () => $request->input('mode') === 'Bank'),
+            ],
+
             'return_reason' => [
                 'nullable',
             ],

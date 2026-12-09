@@ -22,6 +22,8 @@ class FeesCollection extends Model
         'mode',
         'upi_id',
         'cheque_no',
+        'account_number',
+        'ifsc',
         'return_reason',
         'password',
         'checked_status',

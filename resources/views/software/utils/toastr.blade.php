@@ -20,36 +20,32 @@
 
 @if ($message = Session::get('success'))
     <script>
-        toastr.success('{{ $message }}');
+        toastr.success(@json($message));
     </script>
 @endif
-
 
 @if ($message = Session::get('error'))
     <script>
-        toastr.error('{{ $message }}');
+        toastr.error(@json($message));
     </script>
 @endif
-
 
 @if ($message = Session::get('warning'))
-    <<script>
-        toastr.warning('{{ $message }}');
+    <script>
+        toastr.warning(@json($message));
     </script>
 @endif
-
 
 @if ($message = Session::get('info'))
     <script>
-        toastr.info('{{ $error }}');
+        toastr.info(@json($message));
     </script>
 @endif
-
 
 @if ($errors->any())
     @foreach ($errors->all() as $error)
         <script>
-            toastr.error('{{ $error }}');
+            toastr.error(@json($error));
         </script>
     @endforeach
 @endif

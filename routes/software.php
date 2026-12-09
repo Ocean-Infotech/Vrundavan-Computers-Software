@@ -21,6 +21,8 @@ use App\Http\Controllers\admin\spatie\PermissionController;
 use App\Http\Controllers\admin\spatie\RoleController;
 use App\Http\Controllers\admin\spatie\UserController;
 use App\Http\Controllers\admin\StudentAchievementController;
+use App\Http\Controllers\admin\AccountController;
+use App\Http\Controllers\admin\BankMasterController;
 use App\Http\Controllers\admin\AdmissionController;
 use App\Http\Controllers\admin\CourceRegistrationController;
 use App\Http\Controllers\admin\master\MasterCourseController;
@@ -522,6 +524,29 @@ Route::resource('contact-us', ContactUsController::class)->except(['show']);
 
 
 
+
+/** Account */
+Route::get('rojmed', [AccountController::class, 'rojmed'])->name('rojmed.index');
+Route::get('rojmed/details', [AccountController::class, 'rojmedDetails'])->name('rojmed.details');
+Route::get('rojmed/export-excel', [AccountController::class, 'exportRojmedExcel'])->name('rojmed.export-excel');
+Route::get('rojmed/print', [AccountController::class, 'printRojmed'])->name('rojmed.print');
+Route::post('rojmed/denomination', [AccountController::class, 'saveRojmedDenomination'])->name('rojmed.denomination.save');
+Route::get('view-transaction', [AccountController::class, 'viewTransaction'])->name('view-transaction.index');
+Route::get('view-transaction/create', [AccountController::class, 'createTransaction'])->name('view-transaction.create');
+Route::get('view-transaction/export-excel', [AccountController::class, 'exportTransactionExcel'])->name('view-transaction.export-excel');
+Route::get('view-transaction/print', [AccountController::class, 'printTransaction'])->name('view-transaction.print');
+Route::get('add-transaction', [AccountController::class, 'createTransaction'])->name('add-transaction.index');
+Route::post('add-transaction', [AccountController::class, 'storeTransaction'])->name('add-transaction.store');
+Route::get('view-transaction/{id}/edit', [AccountController::class, 'editTransaction'])->name('view-transaction.edit');
+Route::put('view-transaction/{id}', [AccountController::class, 'updateTransaction'])->name('view-transaction.update');
+Route::delete('view-transaction/{id}', [AccountController::class, 'destroyTransaction'])->name('view-transaction.destroy');
+Route::get('account-fee-collection', [AccountController::class, 'feeCollection'])->name('account-fee-collection.index');
+Route::get('bank-transaction', [AccountController::class, 'bankTransaction'])->name('bank-transaction.index');
+
+/** Bank Master */
+Route::match(['get', 'post'], 'bank-master/restore/{id}', [BankMasterController::class, 'restore'])->name('bank-master.restore');
+Route::match(['get', 'post'], 'bank-master-update-status', [BankMasterController::class, 'update_status'])->name('bank-master.status-update');
+Route::resource('bank-master', BankMasterController::class)->except(['show']);
 
 /** System Login User */
 Route::resource('system-user', SystemUserController::class);

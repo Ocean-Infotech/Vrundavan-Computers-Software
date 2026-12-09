@@ -163,6 +163,51 @@
 
             });
 
+            // Force English HTML5 validation (avoid Gujarati/OS locale browser messages)
+            function englishRequiredMessage(el) {
+                var label = '';
+                if (el.id) {
+                    var $lab = $('label[for="' + el.id + '"]').first();
+                    if ($lab.length) {
+                        label = $.trim($lab.clone().children().remove().end().text()).replace(/\*$/, '').trim();
+                    }
+                }
+                if (!label && el.name) {
+                    label = el.name.replace(/_/g, ' ');
+                }
+                return label ? ('Please fill the ' + label + ' field.') : 'Please fill out this field.';
+            }
+
+            function bindEnglishValidity(el) {
+                if (!el || el.dataset.enValidityBound) {
+                    return;
+                }
+                el.dataset.enValidityBound = '1';
+                el.addEventListener('invalid', function() {
+                    if (el.validity.valueMissing) {
+                        el.setCustomValidity(englishRequiredMessage(el));
+                    } else if (el.validity.typeMismatch) {
+                        el.setCustomValidity('Please enter a valid value.');
+                    } else if (el.validity.rangeUnderflow || el.validity.rangeOverflow) {
+                        el.setCustomValidity('Please enter a valid amount.');
+                    } else {
+                        el.setCustomValidity('Please enter a valid value.');
+                    }
+                });
+                el.addEventListener('input', function() {
+                    el.setCustomValidity('');
+                });
+                el.addEventListener('change', function() {
+                    el.setCustomValidity('');
+                });
+            }
+
+            $('form').each(function() {
+                $(this).find('input, select, textarea').each(function() {
+                    bindEnglishValidity(this);
+                });
+            });
+
         });
     </script>
     <!-- Firebase App (required) -->

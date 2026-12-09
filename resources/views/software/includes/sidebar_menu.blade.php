@@ -298,6 +298,62 @@
         </li>
         @enddirectCanAny
 
+        @directCanAny([
+            'rojmed-list',
+            'view-transaction-list',
+            'account-fee-collection-list',
+            'bank-transaction-list',
+            'bank-master-list'
+        ])
+        <li class="menu-item {{ in_array($sidebar_active, ['rojmed', 'view-transaction', 'account-fee-collection', 'bank-transaction', 'bank-master']) ? 'active open' : '' }}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="ti ti-wallet me-2"></i>
+                <div data-i18n="Account">Account</div>
+            </a>
+            <ul class="menu-sub">
+                @directCan('rojmed-list')
+                <li class="menu-item {{ $sidebar_active == 'rojmed' ? 'active' : '' }}">
+                    <a href="{{ route('rojmed.index') }}" class="menu-link">
+                        <div data-i18n="Rojmed">Rojmed</div>
+                    </a>
+                </li>
+                @enddirectCan
+
+                @directCan('view-transaction-list')
+                <li class="menu-item {{ $sidebar_active == 'view-transaction' ? 'active' : '' }}">
+                    <a href="{{ route('view-transaction.index') }}" class="menu-link">
+                        <div data-i18n="View Transaction">View Transaction</div>
+                    </a>
+                </li>
+                @enddirectCan
+
+                @directCan('account-fee-collection-list')
+                <li class="menu-item {{ $sidebar_active == 'account-fee-collection' ? 'active' : '' }}">
+                    <a href="{{ route('account-fee-collection.index') }}" class="menu-link">
+                        <div data-i18n="Fee Collection">Fee Collection</div>
+                    </a>
+                </li>
+                @enddirectCan
+
+                @directCan('bank-transaction-list')
+                <li class="menu-item {{ $sidebar_active == 'bank-transaction' ? 'active' : '' }}">
+                    <a href="{{ route('bank-transaction.index') }}" class="menu-link">
+                        <div data-i18n="Bank Transaction">Bank Transaction</div>
+                    </a>
+                </li>
+                @enddirectCan
+
+                @directCan('bank-master-list')
+                <li class="menu-item {{ $sidebar_active == 'bank-master' ? 'active' : '' }}">
+                    <a href="{{ route('bank-master.index') }}" class="menu-link">
+                        <div data-i18n="Bank Master">Bank Master</div>
+                    </a>
+                </li>
+                @enddirectCan
+            </ul>
+        </li>
+        @enddirectCanAny
+
         @directCanAny(['issue-certificate-bonafide-list', 'issue-certificate-english-medium-list', 'issue-certificate-letter-recommendation-list', 'issue-certificate-tc-list'])
         <li class="menu-item {{ $sidebar_active == 'issue-certificate' ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -354,7 +410,7 @@
             'task-list',
             'achievement-list'
         ])
-        <li class="menu-item {{ in_array($sidebar_active, ['faculty-complaint-report', 'marksheet-issue', 'notification_setting', 'assessment', 'assignment', 'combined-report', 'task', 'achievement']) ? 'active open' : '' }}">
+        <li class="menu-item {{ in_array($sidebar_active, ['faculty-complaint-report', 'marksheet-issue', 'notification_setting', 'assessment', 'assignment', 'task', 'achievement']) ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="ti ti-messages me-2"></i>
                 <div data-i18n="Communication">Communication</div>

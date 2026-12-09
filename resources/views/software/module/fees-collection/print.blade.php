@@ -224,6 +224,8 @@
                             Online ({{ $feesData->upi_id }})
                         @elseif($mode === 'cheque' && !empty($feesData->cheque_no))
                             Cheque ({{ $feesData->cheque_no }})
+                        @elseif($mode === 'bank' && (!empty($feesData->account_number) || !empty($feesData->ifsc)))
+                            Bank (A/C: {{ $feesData->account_number }}{{ !empty($feesData->ifsc) ? ', IFSC: ' . $feesData->ifsc : '' }})
                         @elseif($mode === 'return' && !empty($feesData->return_reason))
                             Return ({{ $feesData->return_reason }})
                         @else

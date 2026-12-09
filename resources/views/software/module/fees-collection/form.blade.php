@@ -200,10 +200,18 @@
                                 <option value="Cash" {{ old('mode', $edit->mode ?? '') == 'Cash' ? 'selected' : '' }}>
                                     Cash
                                 </option>
-                                <option value="Online" {{ old('mode', $edit->mode ?? '') == 'Online' ? 'selected' : '' }}>
+                                {{-- <option value="Online" {{ old('mode', $edit->mode ?? '') == 'Online' ? 'selected' : '' }}>
                                     Online</option>
                                 <option value="Cheque" {{ old('mode', $edit->mode ?? '') == 'Cheque' ? 'selected' : '' }}>
                                     Cheque</option>
+                                <option value="Bank" {{ old('mode', $edit->mode ?? '') == 'Bank' ? 'selected' : '' }}>
+                                    Bank</option> --}}
+                                @foreach ($banks ?? [] as $bank)
+                                    <option value="{{ $bank->bank_name }}"
+                                        {{ old('mode', $edit->mode ?? '') == $bank->bank_name ? 'selected' : '' }}>
+                                        {{ $bank->bank_name }}
+                                    </option>
+                                @endforeach
                                 <option value="Discount"
                                     {{ old('mode', $edit->mode ?? '') == 'Discount' ? 'selected' : '' }}>
                                     Discount</option>
@@ -233,6 +241,29 @@
                                 class="form-control @error('cheque_no') is-invalid @enderror"
                                 value="{{ old('cheque_no', $edit->cheque_no ?? '') }}" placeholder="Cheque No">
                             @error('cheque_no')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        {{-- Bank Account Number --}}
+                        <div class="col-md-12 mb-3" id="account_number_box" style="display: none;">
+                            <label for="account_number">Account Number <span class="text-danger">*</span></label>
+                            <input type="text" name="account_number" id="account_number"
+                                class="form-control @error('account_number') is-invalid @enderror"
+                                value="{{ old('account_number', $edit->account_number ?? '') }}"
+                                placeholder="Account Number">
+                            @error('account_number')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        {{-- Bank IFSC --}}
+                        <div class="col-md-12 mb-3" id="ifsc_box" style="display: none;">
+                            <label for="ifsc">IFSC <span class="text-danger">*</span></label>
+                            <input type="text" name="ifsc" id="ifsc"
+                                class="form-control @error('ifsc') is-invalid @enderror"
+                                value="{{ old('ifsc', $edit->ifsc ?? '') }}" placeholder="IFSC">
+                            @error('ifsc')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
                         </div>
@@ -420,7 +451,7 @@
                 $('#date').val('{{ \Carbon\Carbon::now()->format('Y-m-d') }}');
                 $('#fees').val('').prop('disabled', false).removeClass('is-invalid');
                 $('#mode').val('').removeClass('is-invalid');
-                $('#upi_id, #cheque_no, #confirm_password, #pandingfeesinput').val('');
+                $('#upi_id, #cheque_no, #account_number, #ifsc, #confirm_password, #pandingfeesinput').val('');
                 $('#password_error').addClass('d-none').text('Password is required.');
                 $('#CourseFees, #DepositeFees, #PendingFees').text('00');
                 $('#ReceiptTable tbody').html('<tr><td class="text-center" colspan="5">No data available</td></tr>');
@@ -767,21 +798,6 @@
                 });
             }
 
-            // Optional: To hide/show UPI and Cheque input boxes based on Mode selected
-            $('#mode').on('change', function() {
-                let mode = $(this).val();
-                if (mode === 'Online') {
-                    $('#upi_id_box').show();
-                    $('#cheque_id_box').hide();
-                } else if (mode === 'Cheque') {
-                    $('#upi_id_box').hide();
-                    $('#cheque_id_box').show();
-                } else {
-                    $('#upi_id_box').hide();
-                    $('#cheque_id_box').hide();
-                }
-            }).trigger('change'); // trigger on page load
-
         });
     </script>
 
@@ -998,27 +1014,14 @@
             });
 
             function togglePaymentFields() {
-                const mode = $('#mode').val().toLowerCase();
-                $('#upi_id_box, #cheque_id_box, #return_reason_box').hide();
-                if (mode === 'online') {
-                    $('#upi_id_box').show();
-                    $('#upi_id').addClass('required');
-                    $("#cheque_no").removeClass("required");
-                    $("#return_reason").removeClass("required");
-                } else if (mode === 'cheque') {
-                    $('#cheque_id_box').show();
-                    $('#upi_id').removeClass('required');
-                    $("#cheque_no").addClass("required");
-                    $("#return_reason").removeClass("required");
-                } else if (mode === 'return') {
+                const mode = ($('#mode').val() || '').toLowerCase();
+                $('#upi_id_box, #cheque_id_box, #account_number_box, #ifsc_box, #return_reason_box').hide();
+                $('#upi_id, #cheque_no, #account_number, #ifsc, #return_reason').removeClass('required');
+
+                // Online / Cheque / Bank modes removed — Bank Master options use mode value only (no extra fields).
+                if (mode === 'return') {
                     $('#return_reason_box').show();
-                    $('#upi_id').removeClass('required');
-                    $("#cheque_no").removeClass("required");
-                    $("#return_reason").addClass("required");
-                } else {
-                    $('#upi_id').removeClass('required');
-                    $("#cheque_no").removeClass("required");
-                    $("#return_reason").removeClass("required");
+                    $('#return_reason').addClass('required');
                 }
             }
             $('#mode').on('change', togglePaymentFields);

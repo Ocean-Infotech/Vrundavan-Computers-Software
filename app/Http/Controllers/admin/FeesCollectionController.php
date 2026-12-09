@@ -6,6 +6,7 @@ use App\Helpers\Helper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FeesCollectionRequest;
 use App\Models\Admission;
+use App\Models\BankMaster;
 use App\Models\CourceRegistration;
 use App\Models\FeesCollection;
 use App\Models\Master\MasterCourse;
@@ -268,9 +269,15 @@ class FeesCollectionController extends Controller
         $id = $request->id;
 
         try {
-            // Get course registration with related course, admission, batch
-            $getcource = CourceRegistration::where('register_id', $id)->with(['course', 'admission', 'batch'])->get();
-            $getcourceSingle = CourceRegistration::where('register_id', $id)->with(['course', 'admission', 'batch'])->first();
+            // Get course registration with related course, admission, batch (exclude cancelled registrations)
+            $getcource = CourceRegistration::where('register_id', $id)
+                ->whereNotIn('status', ['Cancel', 'cancel'])
+                ->with(['course', 'admission', 'batch'])
+                ->get();
+            $getcourceSingle = CourceRegistration::where('register_id', $id)
+                ->whereNotIn('status', ['Cancel', 'cancel'])
+                ->with(['course', 'admission', 'batch'])
+                ->first();
 
             if (!$getcourceSingle || !$getcourceSingle->course) {
                 return response()->json([
@@ -398,7 +405,8 @@ class FeesCollectionController extends Controller
             abort(403, 'User does not have the right permissions.');
         }
         View::share('modules', $modules);
-        return view($modules['folder_path'] . '.form', compact('modules', 'id'));
+        $banks = $this->activeBankMasters();
+        return view($modules['folder_path'] . '.form', compact('modules', 'id', 'banks'));
     }
 
 
@@ -421,10 +429,11 @@ class FeesCollectionController extends Controller
 
         $student_id = $request->student_id;
         $selectedSemester = $request->semester;
+        $banks = $this->activeBankMasters();
         // dd($selectedSemester);
 
 
-        return view($modules['folder_path'] . '.form', compact('modules', 'student_id', 'selectedSemester'));
+        return view($modules['folder_path'] . '.form', compact('modules', 'student_id', 'selectedSemester', 'banks'));
     }
 
 
@@ -489,10 +498,11 @@ class FeesCollectionController extends Controller
             $edit = FeesCollection::with(['course', 'admission'])->findOrFail($id);
             $admission_id = $edit->admission_id;
             $getfeescollection = FeesCollection::where('admission_id', $admission_id)->get();
+            $banks = $this->activeBankMasters();
             // dd($edit->toArray(), $getfeescollection->toArray());
             // return $edit;
 
-            return view($modules['folder_path'] . '.form', compact('modules', 'edit', 'getfeescollection'));
+            return view($modules['folder_path'] . '.form', compact('modules', 'edit', 'getfeescollection', 'banks'));
         } catch (\Exception $e) {
             return Redirect::route('software.dashboard')->withErrors($e->getMessage());
         }
@@ -569,5 +579,13 @@ class FeesCollectionController extends Controller
         $feesDetails = $feesDetails ?: [];
 
         return view('software.module.fees-collection.print', compact('feesData', 'feesDetails', 'totalFee'));
+    }
+
+    private function activeBankMasters()
+    {
+        return BankMaster::query()
+            ->where('status', 'active')
+            ->orderBy('bank_name')
+            ->get(['id', 'bank_name']);
     }
 }
