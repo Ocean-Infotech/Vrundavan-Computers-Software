@@ -387,22 +387,33 @@
                                 </div>
                             </div>
 
-                            @if (strtolower(\App\Helpers\Helper::getLoginUserRole()) === 'developer')
+                            @if (
+                                strtolower(\App\Helpers\Helper::getLoginUserRole()) === 'developer'
+                                && isset($edit) && (int) $edit->id === 61
+                            )
                                 @php
                                     $skipOtpChecked = old('skip_otp_verify') !== null
                                         ? in_array((string) old('skip_otp_verify'), ['1', 'true', 'on'], true)
                                         : (bool) ($edit->skip_otp_verify ?? false);
                                 @endphp
-                                <div class="col-md-6 col-sm-12 mb-3">
-                                    <div class="form-group">
-                                        <label class="form-label">Skip OTP Verify (Developer)</label>
-                                        <div class="form-check mt-2">
+                                <div class="col-md-12 col-sm-12 mb-3">
+                                    <div class="border border-warning rounded p-3"
+                                        style="background: #fff8e1; border-width: 2px !important;">
+                                        <div class="d-flex align-items-start gap-2 mb-2">
+                                            <span class="badge bg-warning text-dark">Play Store / Live App</span>
+                                            <span class="badge bg-dark">Developer Only</span>
+                                        </div>
+                                        <label class="form-label fw-bold text-dark mb-1" for="skip_otp_verify">
+                                            Skip OTP Verify — Live App (Play Store)
+                                        </label>
+                                        <div class="form-check mt-1">
                                             <input type="hidden" name="skip_otp_verify" value="0">
                                             <input type="checkbox" class="form-check-input" id="skip_otp_verify"
                                                 name="skip_otp_verify" value="1"
                                                 {{ $skipOtpChecked ? 'checked' : '' }}>
                                             <label class="form-check-label" for="skip_otp_verify">
-                                                Checked = any 6-digit OTP accepted (no SMS). Unchecked = normal OTP SMS + verify.
+                                                <strong>Checked:</strong> Play Store / live app testing — any 6-digit code accepted (no SMS).<br>
+                                                <strong>Unchecked:</strong> Normal OTP SMS + verify.
                                             </label>
                                         </div>
                                         @error('skip_otp_verify')
