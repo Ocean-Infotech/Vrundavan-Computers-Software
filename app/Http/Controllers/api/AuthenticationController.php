@@ -387,6 +387,15 @@ class AuthenticationController extends Controller
 
             $message = "OTP has been sent successfully.";
 
+            // Developer flag: skip real OTP SMS; app can accept any 6-digit code on verify
+            if ($student->skip_otp_verify) {
+                return $this->sendResponse([
+                    'admission_id'     => $student->id,
+                    'mobile_no'        => $student->mobile_no,
+                    'skip_otp_verify'  => true,
+                ], $message);
+            }
+
             resend_otp:
             $checkSendedOtp = SendOTP::where("model", Admission::class)
                 ->where("model_id", $student->id)
@@ -427,8 +436,9 @@ class AuthenticationController extends Controller
             }
 
             return $this->sendResponse([
-                'admission_id' => $student->id,
-                'mobile_no'    => $student->mobile_no,
+                'admission_id'    => $student->id,
+                'mobile_no'       => $student->mobile_no,
+                'skip_otp_verify' => false,
             ], $message);
         } catch (\Exception $e) {
             return $this->sendError(
@@ -481,6 +491,10 @@ class AuthenticationController extends Controller
     {
         try {
 
+            // Get student early so skip-OTP flag can bypass real OTP checks
+            $student = Admission::where('mobile_no', $request->mobile_no)->first();
+            $skipOtpVerify = (bool) ($student?->skip_otp_verify);
+
             // Validate request
             $validator = Validator::make($request->all(), [
                 'mobile_no' => [
@@ -495,7 +509,11 @@ class AuthenticationController extends Controller
                 'otp' => [
                     'required',
                     'digits:6',
-                    function ($attribute, $value, $fail) use ($request) {
+                    function ($attribute, $value, $fail) use ($request, $skipOtpVerify) {
+                        if ($skipOtpVerify) {
+                            return;
+                        }
+
                         $checkOTP = SendOTP::where('send_to', $request->mobile_no)
                             ->where('verified_content', $value)
                             ->where('sms_type', 'otp')
@@ -523,9 +541,6 @@ class AuthenticationController extends Controller
                 return $this->sendError($firstError, $validator->errors(), [], 422);
             }
 
-            // Get student
-            $student = Admission::where('mobile_no', $request->mobile_no)->first();
-
             if (!$student) {
                 return $this->sendError('User not found.', ['mobile_no' => ['User not found.']], [], 404);
             }
@@ -552,17 +567,19 @@ class AuthenticationController extends Controller
                 );
             }
 
-            // Mark OTP as verified
-            $checkOTP = SendOTP::where('send_to', $request->mobile_no)
-                ->where('sms_type', 'otp')
-                ->whereNull('verified_at')
-                ->orderBy('id', 'DESC')
-                ->first();
+            // Mark OTP as verified (skip when developer bypass flag is on)
+            if (!$skipOtpVerify) {
+                $checkOTP = SendOTP::where('send_to', $request->mobile_no)
+                    ->where('sms_type', 'otp')
+                    ->whereNull('verified_at')
+                    ->orderBy('id', 'DESC')
+                    ->first();
 
-            if ($checkOTP) {
-                $checkOTP->verified_at = Carbon::now();
-                $checkOTP->status = "expire";
-                $checkOTP->save();
+                if ($checkOTP) {
+                    $checkOTP->verified_at = Carbon::now();
+                    $checkOTP->status = "expire";
+                    $checkOTP->save();
+                }
             }
 
             // Revoke all previous tokens (Commented out to allow multiple device login)

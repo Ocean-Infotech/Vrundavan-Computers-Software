@@ -158,6 +158,11 @@ class AdmissionRequest extends FormRequest
                 'nullable'
             ],
 
+            'skip_otp_verify' => [
+                'nullable',
+                'boolean',
+            ],
+
             'education' => 'nullable|array|min:1',
             'education.*' => 'nullable|string',
 

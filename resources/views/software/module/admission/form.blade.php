@@ -387,6 +387,33 @@
                                 </div>
                             </div>
 
+                            @if (strtolower(\App\Helpers\Helper::getLoginUserRole()) === 'developer')
+                                @php
+                                    $skipOtpChecked = old('skip_otp_verify') !== null
+                                        ? in_array((string) old('skip_otp_verify'), ['1', 'true', 'on'], true)
+                                        : (bool) ($edit->skip_otp_verify ?? false);
+                                @endphp
+                                <div class="col-md-6 col-sm-12 mb-3">
+                                    <div class="form-group">
+                                        <label class="form-label">Skip OTP Verify (Developer)</label>
+                                        <div class="form-check mt-2">
+                                            <input type="hidden" name="skip_otp_verify" value="0">
+                                            <input type="checkbox" class="form-check-input" id="skip_otp_verify"
+                                                name="skip_otp_verify" value="1"
+                                                {{ $skipOtpChecked ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="skip_otp_verify">
+                                                Checked = any 6-digit OTP accepted (no SMS). Unchecked = normal OTP SMS + verify.
+                                            </label>
+                                        </div>
+                                        @error('skip_otp_verify')
+                                            <span class="invalid-feedback d-block">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
+                                    </div>
+                                </div>
+                            @endif
+
                             <div class="col-md-6 col-sm-12  mb-3">
                                 <div class="form-group">
                                     <label class="form-label"> Parent's Mobile No. </label>

@@ -48,8 +48,13 @@ class Admission extends Authenticatable
         'gdrivefolderid',
         'gdrivefoldername',
         'status',
+        'skip_otp_verify',
         'created_by',
         'updated_by',
+    ];
+
+    protected $casts = [
+        'skip_otp_verify' => 'boolean',
     ];
 
     public function marksheetIssues()

@@ -353,6 +353,11 @@ class AdmissionController extends Controller
 
         View::share('modules', $modules);
         $validated = $request->validated();
+        if (strtolower((string) ($modules['login_user_role'] ?? '')) === 'developer') {
+            $validated['skip_otp_verify'] = $request->boolean('skip_otp_verify');
+        } else {
+            unset($validated['skip_otp_verify']);
+        }
         if ($request->hasFile('profile_pic')) {
             $file = $request->file('profile_pic');
 
@@ -585,6 +590,11 @@ class AdmissionController extends Controller
             abort(403, 'User does not have the right permissions.');
         }
         $validated = $request->validated();
+        if (strtolower((string) ($modules['login_user_role'] ?? '')) === 'developer') {
+            $validated['skip_otp_verify'] = $request->boolean('skip_otp_verify');
+        } else {
+            unset($validated['skip_otp_verify']);
+        }
         $validated['first_name']  = strtoupper($validated['first_name']);
         $validated['last_name']   = strtoupper($validated['last_name']);
         $validated['father_name'] = strtoupper($validated['father_name']);
