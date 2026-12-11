@@ -281,16 +281,11 @@ class AccountController extends Controller
                 ->selectRaw("SUM(CASE WHEN t_type = 'expense' THEN t_amount ELSE 0 END) as expense")
                 ->first();
 
-            $feesTable = (new FeesCollection())->getTable();
-            $previousFees = (float) DB::table($feesTable . ' as fc')
-                ->join('cource_registration as cr', 'cr.id', '=', 'fc.admission_id')
-                ->whereNull('fc.deleted_at')
-                ->whereNull('cr.deleted_at')
-                ->where('fc.status', 'active')
-                ->where('fc.date', '>=', $openingStartDate)
-                ->where('fc.date', '<', $filterDate)
-                ->whereNotIn('cr.status', ['Cancel', 'cancel'])
-                ->sum('fc.fees');
+            $previousFees = (float) $this->studFeeConnection()
+                ->table('stud_fee')
+                ->where('sfee_date', '>=', $openingStartDate)
+                ->where('sfee_date', '<', $filterDate)
+                ->sum('sfee_fees');
 
             $previousBalance = $openingBalance
                 + (float) ($previous->income ?? 0)
@@ -487,28 +482,34 @@ class AccountController extends Controller
         return compact('incomeRows', 'expenseRows');
     }
 
+    private function studFeeConnection()
+    {
+        return DB::connection('stud_fee_db');
+    }
+
     private function dayFees(string $filterDate)
     {
-        return FeesCollection::with(['course', 'admission', 'registration.course'])
-            ->where('status', 'active')
-            ->whereDate('date', $filterDate)
-            ->whereIn('admission_id', function ($query) {
-                $query->select('id')
-                    ->from('cource_registration')
-                    ->whereNull('deleted_at')
-                    ->whereNotIn('status', ['Cancel', 'cancel']);
-            })
-            ->orderBy('id')
-            ->get();
+        return $this->studFeeConnection()
+            ->table('stud_fee as sf')
+            ->leftJoin('student_register as sr', 'sr.add_id', '=', 'sf.sfee_add_id')
+            ->leftJoin('student as s', 's.stud_id', '=', 'sr.add_stud_id')
+            ->whereDate('sf.sfee_date', $filterDate)
+            ->orderBy('sf.sfee_id')
+            ->get([
+                'sf.sfee_id as id',
+                'sf.sfee_fees as fees',
+                'sf.sfee_mode as mode',
+                'sf.sfee_date as date',
+                'sr.add_course_name as course_name',
+                's.stud_name',
+                's.stud_father_name',
+                's.stud_surname',
+            ]);
     }
 
     private function feeCourseName($fee): string
     {
-        $course = trim((string) (
-            $fee->course->course_name
-            ?? $fee->registration->course->course_name
-            ?? ''
-        ));
+        $course = trim((string) ($fee->course_name ?? ''));
 
         return strtoupper($course);
     }
@@ -529,12 +530,11 @@ class AccountController extends Controller
     {
         // Student-wise fees only (manual bank/commission income not listed here)
         return $this->dayFees($filterDate)->map(function ($fee) {
-            $admission = $fee->admission;
-            if ($admission) {
-                $studentName = trim(($admission->first_name ?? '') . ' ' . ($admission->last_name ?? '') . ' ' . ($admission->father_name ?? ''));
-            } else {
-                $studentName = trim((string) ($fee->student_name ?? ''));
-            }
+            $studentName = trim(
+                ($fee->stud_name ?? '') . ' '
+                . ($fee->stud_father_name ?? '') . ' '
+                . ($fee->stud_surname ?? '')
+            );
             $feeLabel = $this->feeLabelFromCourseKey($this->feeCourseKey($fee));
 
             return (object) [
@@ -982,55 +982,66 @@ class AccountController extends Controller
             ? (int) $rawYear
             : null;
 
-        $feesTable = (new FeesCollection())->getTable();
-        $baseQuery = DB::table($feesTable . ' as fc')
-            ->join('cource_registration as cr', 'cr.id', '=', 'fc.admission_id')
-            ->whereNull('fc.deleted_at')
-            ->whereNull('cr.deleted_at')
-            ->where('fc.status', 'active')
-            ->whereNotIn('cr.status', ['Cancel', 'cancel'])
-            ->whereNotNull('fc.date')
-            ->where('fc.date', '>', '1970-01-01');
+        $conn = $this->studFeeConnection();
+        $baseQuery = $conn->table('stud_fee as sf')
+            ->leftJoin('student_register as sr', 'sr.add_id', '=', 'sf.sfee_add_id')
+            ->whereNotNull('sf.sfee_date')
+            ->where('sf.sfee_date', '>', '1970-01-01');
 
         if ($selectedYear !== null) {
             $aggregated = (clone $baseQuery)
-                ->whereRaw('YEAR(fc.date) = ?', [$selectedYear])
-                ->selectRaw('MONTH(fc.date) as period_key, fc.course_id, SUM(fc.fees) as total_fees')
-                ->groupByRaw('MONTH(fc.date), fc.course_id')
+                ->whereRaw('YEAR(sf.sfee_date) = ?', [$selectedYear])
+                ->selectRaw("MONTH(sf.sfee_date) as period_key, TRIM(COALESCE(sr.add_course_name, '')) as course_key, SUM(sf.sfee_fees) as total_fees")
+                ->groupByRaw("MONTH(sf.sfee_date), TRIM(COALESCE(sr.add_course_name, ''))")
                 ->orderBy('period_key')
                 ->get();
         } else {
             $aggregated = (clone $baseQuery)
-                ->selectRaw('YEAR(fc.date) as period_key, fc.course_id, SUM(fc.fees) as total_fees')
-                ->groupByRaw('YEAR(fc.date), fc.course_id')
+                ->selectRaw("YEAR(sf.sfee_date) as period_key, TRIM(COALESCE(sr.add_course_name, '')) as course_key, SUM(sf.sfee_fees) as total_fees")
+                ->groupByRaw("YEAR(sf.sfee_date), TRIM(COALESCE(sr.add_course_name, ''))")
                 ->orderBy('period_key')
                 ->get();
         }
 
-        $activeCourseIds = MasterCourse::query()
-            ->where('status', 'active')
-            ->pluck('id')
+        $masterCourseNames = $conn->table('course')
+            ->orderBy('cour_id')
+            ->pluck('cour_name')
+            ->map(fn ($name) => trim((string) $name))
+            ->filter(fn ($name) => $name !== '')
+            ->values()
             ->all();
 
-        $feeCourseIds = $aggregated->pluck('course_id')->filter()->unique()->all();
-        $courseIds = array_values(array_unique(array_merge($activeCourseIds, $feeCourseIds)));
+        $feeCourseNames = $aggregated
+            ->filter(fn ($row) => trim((string) $row->course_key) !== '' || (float) $row->total_fees != 0.0)
+            ->map(fn ($row) => trim((string) $row->course_key) !== '' ? trim((string) $row->course_key) : 'OTHER')
+            ->unique()
+            ->values()
+            ->all();
 
-        $courses = MasterCourse::withTrashed()
-            ->whereIn('id', $courseIds ?: [0])
-            ->orderBy('id')
-            ->get(['id', 'course_name']);
+        $allCourseNames = array_values(array_unique(array_merge($masterCourseNames, $feeCourseNames)));
+
+        $courses = collect($allCourseNames)->map(function ($name) {
+            return (object) [
+                'id' => $name,
+                'course_name' => $name,
+            ];
+        });
 
         $matrix = [];
         $periods = [];
         foreach ($aggregated as $row) {
             $period = (int) $row->period_key;
-            $courseId = (int) $row->course_id;
+            $rawCourse = trim((string) $row->course_key);
             $amount = (float) $row->total_fees;
+            if ($rawCourse === '' && $amount == 0.0) {
+                continue;
+            }
+            $courseKey = $rawCourse !== '' ? $rawCourse : 'OTHER';
 
             if (!in_array($period, $periods, true)) {
                 $periods[] = $period;
             }
-            $matrix[$period][$courseId] = ($matrix[$period][$courseId] ?? 0.0) + $amount;
+            $matrix[$period][$courseKey] = ($matrix[$period][$courseKey] ?? 0.0) + $amount;
         }
 
         if ($selectedYear !== null) {
@@ -1042,7 +1053,7 @@ class AccountController extends Controller
         $rows = [];
         $courseTotals = [];
         foreach ($courses as $course) {
-            $courseTotals[(int) $course->id] = 0.0;
+            $courseTotals[$course->id] = 0.0;
         }
         $grandTotal = 0.0;
 
@@ -1050,7 +1061,7 @@ class AccountController extends Controller
             $rowCourses = [];
             $rowTotal = 0.0;
             foreach ($courses as $course) {
-                $cid = (int) $course->id;
+                $cid = $course->id;
                 $amt = (float) ($matrix[$period][$cid] ?? 0.0);
                 $rowCourses[$cid] = $amt;
                 $rowTotal += $amt;
