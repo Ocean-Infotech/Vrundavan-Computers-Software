@@ -1,29 +1,9 @@
-Options -Indexes
-
-# Block direct access to .env, hidden dotfiles, and sensitive root files
-<FilesMatch "(^\.|^(composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|artisan|error_log|!_devloper_sql\.txt)$|\.(env|sql|log)$)">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-    <IfModule !mod_authz_core.c>
-        Order allow,deny
-        Deny from all
-    </IfModule>
-</FilesMatch>
-
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
     </IfModule>
 
     RewriteEngine On
-
-    # Block access to hidden files and folders (.env, .env.*, .git, etc.) except .well-known
-    RewriteCond %{REQUEST_URI} !^/\.well-known/
-    RewriteRule (^|/)\. - [F,L]
-
-    # Block direct access to internal application folders
-    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|storage|tests)(/|$) - [F,L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
